@@ -43,8 +43,9 @@ function getSigningIdentities() {
     });
 }
 
-function getProvisioningProfiles() {
+function getProvisioningProfiles(currentDate = new Date()) {
     const provisioningProfilesPath = commonFeatures.getCurrentProvisioningProfilesFolder();
+    const currentTime = currentDate.getTime();
 
     try {
         const files = fs.readdirSync(provisioningProfilesPath);
@@ -57,12 +58,11 @@ function getProvisioningProfiles() {
                 const nameMatch = content.match(/<key>Name<\/key>\s*<string>([^<]+)<\/string>/);
 
                 if (expirationDateMatch && expirationDateMatch[1] && nameMatch && nameMatch[1]) {
-                    const expirationDate = new Date(expirationDateMatch[1]);
+                    const expirationTime = Date.parse(expirationDateMatch[1].trim());
                     const name = nameMatch[1];
 
-                    const currentDate = new Date();
-                    if (expirationDate > currentDate) {
-                        return { name, expirationDate };
+                    if (!Number.isNaN(expirationTime) && expirationTime > currentTime) {
+                        return { name, expirationDate: new Date(expirationTime) };
                     }
                 }
             } catch (error) {
