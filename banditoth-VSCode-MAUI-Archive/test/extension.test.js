@@ -14,23 +14,33 @@ suite('Extension Test Suite', () => {
 	});
 
 	test('Quotes Android signing values containing spaces', () => {
-		const keystorePaths = [
-			'/home/Joe Blogs/signing key.keystore',
-			'/Users/Joe Blogs/signing key.keystore',
-			'C:\\Users\\Joe Blogs\\signing key.keystore'
+		const platforms = [
+			{
+				platform: 'linux',
+				keystorePath: '/home/Joe Blogs/signing key.keystore',
+				expected: ' -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="/home/Joe Blogs/signing key.keystore" -p:AndroidSigningKeyAlias="Joe Blogs" -p:AndroidSigningKeyPass="key password" -p:AndroidSigningStorePass="key password"'
+			},
+			{
+				platform: 'darwin',
+				keystorePath: '/Users/Joe Blogs/signing key.keystore',
+				expected: ' -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="/Users/Joe Blogs/signing key.keystore" -p:AndroidSigningKeyAlias="Joe Blogs" -p:AndroidSigningKeyPass="key password" -p:AndroidSigningStorePass="key password"'
+			},
+			{
+				platform: 'win32',
+				keystorePath: 'C:\\Users\\Joe Blogs\\signing key.keystore',
+				expected: ' "-p:AndroidKeyStore=true" "-p:AndroidSigningKeyStore=C:\\Users\\Joe Blogs\\signing key.keystore" "-p:AndroidSigningKeyAlias=Joe Blogs" "-p:AndroidSigningKeyPass=key password" "-p:AndroidSigningStorePass=key password"'
+			}
 		];
 
-		keystorePaths.forEach(keystorePath => {
+		platforms.forEach(({ platform, keystorePath, expected }) => {
 			const signingArguments = androidCommands.buildAndroidSigningArguments(
 				keystorePath,
 				'Joe Blogs',
-				'key password'
+				'key password',
+				platform
 			);
 
-			assert.strictEqual(
-				signingArguments,
-				` -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="${keystorePath}" -p:AndroidSigningKeyAlias="Joe Blogs" -p:AndroidSigningKeyPass="key password" -p:AndroidSigningStorePass="key password"`
-			);
+			assert.strictEqual(signingArguments, expected);
 		});
 	});
 });

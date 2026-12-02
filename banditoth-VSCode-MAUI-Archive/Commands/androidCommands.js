@@ -12,8 +12,20 @@ module.exports = {
     buildAndroidSigningArguments: buildAndroidSigningArguments
 };
 
-function buildAndroidSigningArguments(keystorePath, keyAlias, keyPassword) {
-    return ` -p:AndroidKeyStore=true -p:AndroidSigningKeyStore="${keystorePath}" -p:AndroidSigningKeyAlias="${keyAlias}" -p:AndroidSigningKeyPass="${keyPassword}" -p:AndroidSigningStorePass="${keyPassword}"`;
+function buildAndroidSigningArguments(keystorePath, keyAlias, keyPassword, runtimePlatform = process.platform) {
+    const formatProperty = (name, value) => runtimePlatform === 'win32'
+        ? ` "-p:${name}=${value}"`
+        : ` -p:${name}="${value}"`;
+
+    const keyStoreArgument = runtimePlatform === 'win32'
+        ? ' "-p:AndroidKeyStore=true"'
+        : ' -p:AndroidKeyStore=true';
+
+    return keyStoreArgument
+        + formatProperty('AndroidSigningKeyStore', keystorePath)
+        + formatProperty('AndroidSigningKeyAlias', keyAlias)
+        + formatProperty('AndroidSigningKeyPass', keyPassword)
+        + formatProperty('AndroidSigningStorePass', keyPassword);
 }
 
 /// <summary>
