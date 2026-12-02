@@ -6,7 +6,8 @@ module.exports = {
     listProvisioningProfiles: listProvisioningProfiles,
     listSigningIdentities: listSigningIdentities,
     publishiOS: publishiOS,
-    publishmacCatalyst: publishmacCatalyst
+    publishmacCatalyst: publishmacCatalyst,
+    createiOSPublishCommand: createiOSPublishCommand
 };
 
 /// <summary>
@@ -89,9 +90,20 @@ async function publishiOS() {
         iOSVersion = '';
     }
 
-    // Removed output path for now -o "${outputPath}"
-    const dotnetCommand = `dotnet publish "${csprojPath}" -f ${commonFeatures.getDotnetVersion()}-ios${iOSVersion} -c ${commonFeatures.getBuildConfiguration()} -p:ArchiveOnBuild=true -p:RuntimeIdentifier=${runtimeIdentifier}  -p:CodesignKey="${selectedSigningKey}" -p:CodesignProvision="${selectedProvisioningProfile}"`;
+    const dotnetCommand = createiOSPublishCommand(
+        csprojPath,
+        commonFeatures.getDotnetVersion(),
+        iOSVersion,
+        commonFeatures.getBuildConfiguration(),
+        runtimeIdentifier,
+        selectedSigningKey,
+        selectedProvisioningProfile
+    );
     commonFeatures.executeCommandInTerminal(dotnetCommand);
+}
+
+function createiOSPublishCommand(csprojPath, dotnetVersion, iOSVersion, buildConfiguration, runtimeIdentifier, signingKey, provisioningProfile) {
+    return `dotnet publish "${csprojPath}" -f ${dotnetVersion}-ios${iOSVersion} -c ${buildConfiguration} -p:ArchiveOnBuild=true -p:BuildIpa=true -p:RuntimeIdentifier=${runtimeIdentifier} -p:CodesignKey="${signingKey}" -p:CodesignProvision="${provisioningProfile}"`;
 }
 
 
@@ -169,4 +181,3 @@ async function publishmacCatalyst() {
 
     commonFeatures.executeCommandInTerminal(dotnetCommand);
 }
-
