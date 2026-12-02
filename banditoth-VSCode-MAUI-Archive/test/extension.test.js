@@ -4,13 +4,24 @@ const assert = require('assert');
 // as well as import your extension to test it
 const vscode = require('vscode');
 const commonFeatures = require('../Platforms/commonFeatures');
+const appleCommands = require('../Commands/appleCommands');
 
 suite('Extension Test Suite', () => {
 	vscode.window.showInformationMessage('Start all tests.');
 
-	test('Sample test', () => {
-		assert.strictEqual(-1, [1, 2, 3].indexOf(5));
-		assert.strictEqual(-1, [1, 2, 3].indexOf(0));
+	test('iOS publish explicitly builds an IPA', () => {
+		const command = appleCommands.createiOSPublishCommand(
+			'/workspace/App.csproj',
+			'net9.0',
+			'',
+			'Release',
+			'ios-arm64',
+			'Apple Distribution: Test User',
+			'App Store'
+		);
+
+		assert.ok(command.includes('-p:ArchiveOnBuild=true'));
+		assert.ok(command.includes('-p:BuildIpa=true'));
 	});
 
 	test('Uses the Visual Studio for Mac signing keystore directory on macOS', () => {
