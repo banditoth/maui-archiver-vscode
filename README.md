@@ -9,13 +9,13 @@
 ![GitHub issues](https://img.shields.io/github/issues/banditoth/maui-archiver-vscode?style=for-the-badge)
 
 The .NET MAUI - Archive / Publish tool extension for Visual Studio Code provides a set of essential tools to streamline the process of packaging and publishing .NET MAUI (Multi-platform App UI) projects. 
-Whether you're targeting Android, iOS, or Windows platforms, this extension equips you with the necessary tools to manage provisioning profiles, keystore files.
+Whether you're targeting Android, iOS, Windows, or MacCatalyst, this extension equips you with the necessary tools to manage provisioning profiles and keystore files.
 
 ## Supported platforms
 
 | Android | iOS | Windows | MacCatalyst | Tizen |
 | --- | --- | --- | --- | --- | 
-| ✅ (macOS/Windows) | ✅ (macOS only) | ✅ (Windows only) | ✅ (macOS only, from version 1.2) | ⛔️ |
+| ✅ (macOS/Windows) | ✅ (macOS only) | ✅ (Windows only) | ✅ (macOS only, since version 1.2.0) | ⛔️ |
 
 ## Roadmap
 
@@ -115,4 +115,3 @@ For major changes, please open a discussion first.
 ### Acknowledgements
 
 Thanks to Gerald Versluis and James Montemagno for spreading the word about this tool.
-
