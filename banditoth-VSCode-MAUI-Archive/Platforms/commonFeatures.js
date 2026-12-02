@@ -1,6 +1,7 @@
 const vscode = require('vscode');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 
 module.exports = {
     executeCommandInTerminal: executeCommandInTerminal,
@@ -9,6 +10,7 @@ module.exports = {
     isWindows: isWindows,
     getRuntimePlatform: getRuntimePlatform,
     getCurrentKeystoreFolder: getCurrentKeystoreFolder,
+    getDefaultKeystoreFolder: getDefaultKeystoreFolder,
     getCurrentProvisioningProfilesFolder: getCurrentProvisioningProfilesFolder,
     selectCsprojFile: selectProjectOrSolution,
     getBuildConfiguration: getBuildConfigurationFromSettings,
@@ -72,12 +74,16 @@ function getCurrentKeystoreFolder() {
         return customFolder;
     }
 
-    if (isWindows()) {
-        return path.join(require('os').homedir(), '/AppData/Local/Xamarin/Mono for Android/Keystore/');
-    } else if (isMacOS()) {
-        return path.join(require('os').homedir(), '.local/share/Xamarin/Mono for Android/');
+    return getDefaultKeystoreFolder(getRuntimePlatform(), os.homedir());
+}
+
+function getDefaultKeystoreFolder(platform, homeDirectory) {
+    if (platform === 'Windows') {
+        return path.win32.join(homeDirectory, 'AppData', 'Local', 'Xamarin', 'Mono for Android', 'Keystore');
+    } else if (platform === 'macOS') {
+        return path.posix.join(homeDirectory, 'Library', 'Developer', 'Xamarin', 'Keystore');
     } else {
-        throw new Error(`Unsupported platform: ${process.platform}`);
+        throw new Error(`Unsupported platform: ${platform}`);
     }
 }
 
