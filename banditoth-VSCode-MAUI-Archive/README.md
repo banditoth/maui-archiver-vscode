@@ -110,6 +110,8 @@ Pull requests are welcomed.
 For major changes, please open a discussion first.
 
 ## Icon
+The extension icon uses a white foreground on an opaque black background for a 21:1 contrast ratio, keeping it visible in dark themes.
+
 <a href="https://www.flaticon.com/free-icons/iphone" title="iphone icons">Iphone icons created by khulqi Rosyid - Flaticon</a>
 
 ### Acknowledgements
