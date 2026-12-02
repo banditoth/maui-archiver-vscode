@@ -17,9 +17,19 @@ module.exports = {
 async function publishAndroid() {
     let csprojPath = await commonFeatures.selectCsprojFile();
 
-    let isSigningNeeded = (await vscode.window.showQuickPick(['Unsigned', 'Signed'], {
+    if (!csprojPath) {
+        return;
+    }
+
+    const signingOption = await vscode.window.showQuickPick(['Unsigned', 'Signed'], {
         placeHolder: 'Select the desired signing option'
-    }) === 'Signed');
+    });
+
+    if (!signingOption) {
+        return;
+    }
+
+    let isSigningNeeded = signingOption === 'Signed';
 
     let keystorePath, keyAlias, keyPassword, keyStoreName;
 
@@ -162,9 +172,16 @@ async function generateCodeSigningKey() {
     const command = `-genkeypair -v -keystore "${keystorePath}" -alias "${keyName}" -keyalg RSA -keysize 2048 -validity 10000 -storepass "${keystorePassword}" -keypass "${keyPassword}" -dname "CN=${name}, OU=${organizationalUnit}, O=${organization}, L=${city}, ST=${state}, C=${country}"`;
 
     try {
+        await fs.mkdir(keystoreDirectory, { recursive: true });
+    } catch (error) {
+        vscode.window.showErrorMessage(`Error creating keystore directory '${keystoreDirectory}'.`);
+        return;
+    }
+
+    try {
         await androidFeatures.invokeKeytoolWithResult(command);
     }
-    catch {
+    catch (error) {
         // always runs to this point
     }
     try {

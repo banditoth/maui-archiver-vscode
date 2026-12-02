@@ -145,7 +145,19 @@ async function invokeKeytoolWithResult(parameters) {
 async function showPickerForKeystore() {
     let androidKeystoreListPath = commonFeatures.getCurrentKeystoreFolder();
 
-    const keystoreFiles = await getKeystoresFromFolder(androidKeystoreListPath);
+    let keystoreFiles;
+
+    try {
+        keystoreFiles = await getKeystoresFromFolder(androidKeystoreListPath);
+    } catch (error) {
+        vscode.window.showErrorMessage(`Unable to read Android keystore directory '${androidKeystoreListPath}'. Check the Android keystore directory setting.`);
+        return;
+    }
+
+    if (keystoreFiles.length === 0) {
+        vscode.window.showWarningMessage(`No Android keystore files were found in '${androidKeystoreListPath}'.`);
+        return;
+    }
 
     const selectedKeystore = await vscode.window.showQuickPick(keystoreFiles, {
         placeHolder: 'Select a keystore'
